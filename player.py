@@ -7,7 +7,7 @@ def create_character():
     print("--------------------")
 
     # Character name
-    name = input("Enter your character name (press Enter for Harry Potter): ").strip()
+    name = input("Enter your character name: ").strip()
 
     if name == "":
         name = "Harry Potter"

@@ -93,6 +93,10 @@ def search_object(hero, room):
     if total >= 12 and obj["item"] is not None:  # hem zar yetmeli hem nesnede esya olmali
         hero["inventory"].append(obj["item"])
         print("You found:", obj["item"])
+        if obj["item"] == "Snape's Note":
+            print("Note reads: 'Beware the corridor ahead, only sharp eyes spot the weak stones.'")
+        elif obj["item"] == "Dumbledore's Note":
+            print("Note reads: 'Strength and courage will see you past the final guard.'")
     else:
         print("You found nothing.")
 
@@ -102,7 +106,6 @@ def search_object(hero, room):
 # Odada en az 1 nesne aranana kadar sonraki asamaya gecis yaptirmaz
 def room_menu(hero, room):
     searched_count = 0  # bu odada kac gecerli arama yapildigini sayar
-    print(f"\n--- {room['name']} ---")
 
     while True:  # "Continue" veya "Quit" secilene kadar menude kalir
         print("\n1. Search an object")
@@ -135,6 +138,7 @@ def room_menu(hero, room):
 # Her odanin kendi hikaye kontrollerini ve oda menusunu calistirir
 def play_room(hero, room):
     name = room["name"]
+    print(f"\n--- {name} ---")
 
     if name == "Great Hall":
         print("\nHagrid greets you near the Great Hall doors.")

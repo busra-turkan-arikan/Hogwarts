@@ -1,6 +1,6 @@
 import random
 
-# 3 oda ve iclerindeki nesneler (her nesnede esya ve searched bilgisi var)
+# Room data and objects
 rooms = [
     {
         "name": "Great Hall",
@@ -35,62 +35,64 @@ rooms = [
 ]
 
 
-# Cani azaltir; 0'in altina inerse 0'da sabitler
+# Health update
 def lose_health(hero, amount):
-    hero["health"] -= amount  # hero sozlugunde "health" anahtari oldugu varsayilir
-    if hero["health"] < 0:  # can eksi degerlere dusmesin diye kontrol
+    hero["health"] -= amount
+    if hero["health"] < 0:
         hero["health"] = 0
     print(f"You lose {amount} health. Current health: {hero['health']}")
 
 
-# 1-20 zar atip ozelligi ekler; toplam >= 12 ise basarili sayilir
+# Attribute check (Dice (20) + stat >= 12)
 def stat_check(hero, stat_name, success_msg, fail_msg, reward_item=None, fail_hp=0):
-    roll = random.randint(1, 20)  # 1 ve 20 dahil rastgele tam sayi uretir
-    total = roll + hero[stat_name]  # stat_name string olmalı; arkadasinin anahtar adiyla uyusmali
+    roll = random.randint(1, 20)
+    total = roll + hero[stat_name]
     print(f"Roll: {roll} + {stat_name} ({hero[stat_name]}) = {total}")
 
     if total >= 12:
         print(success_msg)
-        if reward_item is not None:  # odul varsa envanter listesine ekle
+        if reward_item is not None:
             hero["inventory"].append(reward_item)
     else:
         print(fail_msg)
-        if fail_hp > 0:  # sadece hasar veren kontrollerde can dusur
+        if fail_hp > 0:
             lose_health(hero, fail_hp)
 
 
-# Odadaki nesneleri listeler ve secilen nesneyi Insight ile arar
+# Object search with Insight
 def search_object(hero, room):
     objects = room["objects"]
 
     print("\nObjects in this room:")
     num = 1
-    for obj in objects:  # ekranda 1'den baslatmak icin ayri sayac kullandik
+    for obj in objects:
         print(f"{num}. {obj['name']}")
         num += 1
 
-    choice = input("Choose an object number: ").strip()  # .strip() bastaki/sondaki boslugu siler
-    if not choice.isdigit():  # harf veya bos giris gelirse int() hatasini onler
+    # Input validation
+    choice = input("Choose an object number: ").strip()
+    if not choice.isdigit():
         print("Please enter a valid number.")
-        return False  # gecerli arama yapilmadi
+        return False
 
-    index = int(choice) - 1  # liste indeksi 0'dan basladigi icin 1 cikariyoruz
-    if index < 0 or index >= len(objects):  # 1-5 disindaki sayilari engeller
+    index = int(choice) - 1
+    if index < 0 or index >= len(objects):
         print("That object does not exist.")
         return False
 
     obj = objects[index]
 
-    if obj["searched"]:  # daha once aranan nesnede zar atilmaz ve yeni esya verilmez
+    if obj["searched"]:
         print("You have already searched this object.")
         return False
 
-    obj["searched"] = True  # basarili olsun olmasin bu nesne artik aranmis sayilir
+    # Search roll
+    obj["searched"] = True
     roll = random.randint(1, 20)
-    total = roll + hero["Insight"]  # arama her zaman Insight ozelligini kullanir
+    total = roll + hero["Insight"]
     print(f"Roll: {roll} + Insight ({hero['Insight']}) = {total}")
 
-    if total >= 12 and obj["item"] is not None:  # hem zar yetmeli hem nesnede esya olmali
+    if total >= 12 and obj["item"] is not None:
         hero["inventory"].append(obj["item"])
         print("You found:", obj["item"])
         if obj["item"] == "Snape's Note":
@@ -100,14 +102,14 @@ def search_object(hero, room):
     else:
         print("You found nothing.")
 
-    return True  # gecerli bir arama tamamlandi
+    return True
 
 
-# Odada en az 1 nesne aranana kadar sonraki asamaya gecis yaptirmaz
+# Room action loop
 def room_menu(hero, room):
-    searched_count = 0  # bu odada kac gecerli arama yapildigini sayar
+    searched_count = 0
 
-    while True:  # "Continue" veya "Quit" secilene kadar menude kalir
+    while True:
         print("\n1. Search an object")
         print("2. View inventory")
         print("3. Continue")
@@ -116,26 +118,26 @@ def room_menu(hero, room):
         choice = input("Your choice: ").strip()
 
         if choice == "1":
-            if search_object(hero, room):  # True donerse sayaci 1 artir
+            if search_object(hero, room):
                 searched_count += 1
         elif choice == "2":
-            if len(hero["inventory"]) == 0:  # liste bossa mesaj ver
+            if len(hero["inventory"]) == 0:
                 print("Your inventory is empty.")
             else:
                 for item in hero["inventory"]:
                     print("-", item)
         elif choice == "3":
-            if searched_count == 0:  # en az 1 nesne aranmadiysa cikisa izin verme
+            if searched_count == 0:
                 print("You must search at least one object before moving on.")
             else:
-                return "continue"  # bu fonksiyondan "continue" degeriyle cik
+                return "continue"
         elif choice == "4":
-            return "quit"  # ust fonksiyona "quit" sinyali gonderir
+            return "quit"
         else:
             print("Invalid choice.")
 
 
-# Her odanin kendi hikaye kontrollerini ve oda menusunu calistirir
+# Room story events
 def play_room(hero, room):
     name = room["name"]
     print(f"\n--- {name} ---")
@@ -149,7 +151,7 @@ def play_room(hero, room):
             "Hagrid scratches his beard and gives you no Potion.",
             reward_item="Potion",
         )
-        print("Hagrid points toward the corridor ahead.")  # basarili da olsa basarisiz da olsa yol gosterir
+        print("Hagrid points toward the corridor ahead.")
 
         if room_menu(hero, room) == "quit":
             return "quit"
@@ -192,9 +194,9 @@ def play_room(hero, room):
     return "continue"
 
 
-# Odalar listesini bastan sona sirayla gezdirir
+# Main room traversal
 def explore_rooms(hero, room_list):
     for room in room_list:
-        if play_room(hero, room) == "quit":  # oyuncu cikis yaptiysa diger odalara gecme
+        if play_room(hero, room) == "quit":
             return "quit"
-    return "finished"  # 3 oda da tamamlandi
+    return "finished"

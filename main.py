@@ -1,1 +1,1 @@
-print("Welcome to Hogwarts!")
+print("hello world")
